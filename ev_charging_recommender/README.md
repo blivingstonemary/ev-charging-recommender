@@ -1,63 +1,128 @@
 # AI-Based EV Charging Station Recommendation System (India)
 
-Python · Pandas · NumPy · Scikit-learn · Streamlit
+## Project Overview
 
-A decision-support prototype that filters EV charging stations across India for
-compatibility and reach, retrieves candidates with K-Nearest Neighbors, and ranks them
-by your priorities (distance, charging points, cost, charging power). It does **not**
-guarantee availability and does not replace live navigation.
+The AI-Based EV Charging Station Recommendation System is a Python-based application that recommends suitable electric vehicle (EV) charging stations based on user preferences and vehicle requirements.
 
-## Project structure
-```
+The system processes charging station data and ranks suitable stations using distance, charging power, connector compatibility, and other available parameters. It provides recommendations through an interactive Streamlit interface.
+
+## Objectives
+
+- Identify suitable EV charging stations based on vehicle requirements.
+- Filter stations using connector compatibility and travel distance.
+- Rank available candidates according to user preferences.
+- Provide an interactive interface for exploring recommendations.
+
+## Technologies Used
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- Streamlit
+
+## Project Structure
+
+```text
 ev_charging_recommender/
-├── app.py                        # Streamlit interface (bronze + black theme)
+│
+├── app.py
 ├── requirements.txt
-├── .streamlit/config.toml        # theme colours
+├── README.md
+│
+├── .streamlit/
+│   └── config.toml
+│
 ├── data/
-│   ├── raw/kaggle_india.csv      # raw download (real stations, India)
-│   ├── fetch_india_ocm.py        # optional: download all-India stations from Open Charge Map
-│   ├── prepare_india_data.py     # raw file(s) -> clean data/stations.csv
-│   └── stations.csv              # the dataset the app reads
+│   ├── raw/
+│   ├── stations.csv
+│   ├── fetch_india_ocm.py
+│   └── prepare_india_data.py
+│
 ├── src/
-│   ├── data_loader.py            # load + validate + clean
-│   └── recommender.py            # features, filtering, scaling, KNN, ranking
-└── tests/test_recommender.py
+│   ├── data_loader.py
+│   └── recommender.py
+│
+└── tests/
+    └── test_recommender.py
 ```
 
-## Steps
-1. `python -m venv venv` then `venv\Scripts\activate` (Windows) and `pip install -r requirements.txt`
-2. `streamlit run app.py`
+## Dataset
 
-## Data
-`data/stations.csv` is built from `data/raw/kaggle_india.csv` (real stations, mostly Kerala
-and Odisha, a few elsewhere). That file has location, operator and number of charging
-points, but **no charger power, connector type or price**, so those use assumed values
-(22 kW, CCS2|Type2, Rs 12/kWh). The app automatically ignores a factor that is identical for
-every station, so cost and power only affect ranking once your data has real values.
+The project uses EV charging station data for India obtained from Kaggle.
 
-To cover more of India, add Open Charge Map data (free key from openchargemap.org):
+The dataset is processed to prepare the station information used by the recommendation system. The available dataset has greater coverage in Kerala and Odisha, with limited coverage in other regions.
+
+Some attributes, including charging power, connector type, and charging cost, may use assumed default values when the original dataset does not provide them.
+
+## Methodology
+
+1. **Data Loading:** Load and validate charging station data.
+2. **Data Preprocessing:** Clean and prepare station information.
+3. **Feature Calculation:** Calculate geographical distance and other relevant charging parameters.
+4. **Filtering:** Filter stations based on connector compatibility, distance, and vehicle range requirements.
+5. **Recommendation:** Use feature scaling and K-Nearest Neighbors (KNN) to retrieve candidate stations.
+6. **Ranking:** Rank candidate stations according to user-selected preferences.
+7. **Visualization:** Display recommendations through the Streamlit application.
+
+## Installation and Execution
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/blivingstonemary/ev-charging-recommender.git
+cd ev-charging-recommender/ev_charging_recommender
 ```
-python data/fetch_india_ocm.py YOUR_API_KEY
-python data/prepare_india_data.py data/raw/kaggle_india.csv data/raw/ocm_india.csv
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv venv
 ```
-The prepare step prints the assumptions it made; copy them into your report.
 
-## How it works (for your report / viva)
-1. **Load & validate** – required columns, numeric conversion, duplicates, invalid values.
-2. **Features** – haversine distance; effective power = min(station kW, car kW); energy
-   needed = (target - current)% x battery kWh; estimated cost and time.
-3. **Hard filters** – connector compatibility, search radius, reachable range (15% buffer).
-4. **Scaling** – MinMaxScaler to 0-1, every factor turned into a penalty where 0 is best.
-5. **KNN retrieval** – NearestNeighbors finds the 20 stations closest to an "ideal station".
-6. **Preference-weighted ranking** – normalised user weights give points per factor; the
-   sum is the score shown in the app. Constant factors are dropped automatically.
+### 3. Activate the Environment
 
-## Limitations (state these honestly)
-- Straight-line distance, not road distance or traffic.
-- Power, connector and price are assumed for stations whose source has no value.
-- No real-time availability; "charging points" is capacity, not free ports.
-- Coverage depends on the dataset (the bundled file is concentrated in Kerala and Odisha).
-- KNN here retrieves candidates; the final order comes from the weighted score.
+For Windows:
 
-## Tests
-`python -m pip install pytest` then `python -m pytest -q tests`
+```bash
+venv\Scripts\activate
+```
+
+### 4. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Run the Application
+
+```bash
+streamlit run app.py
+```
+
+## Limitations
+
+- Recommendations use straight-line geographical distance rather than actual road distance.
+- Some missing dataset attributes are represented using assumed default values.
+- The dataset does not provide complete geographical coverage across India.
+- Real-time charging station availability is not currently integrated.
+
+## Testing
+
+Run the following commands to execute the recommender tests:
+
+```bash
+pip install pytest
+python -m pytest -q tests
+```
+
+## Future Enhancements
+
+- Integrate real-time charging station availability.
+- Expand the dataset to cover more locations across India.
+- Incorporate road-distance and route-based recommendations.
+- Improve recommendation accuracy using additional charging station attributes.
+
+## Data Source
+
+Kaggle — EV Charging Station Dataset (India).
